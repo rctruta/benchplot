@@ -24,7 +24,7 @@ const componentCode = stripLocalImports(
 );
 
 const banner = `/* benchplot v0.1.0 | MIT License | Zero-dependency <bench-plot> Web Component */\n`;
-const bundle = `${banner}\n// --- state.js ---\n${stateCode}\n// --- renderers/vanilla_svg.js ---\n${rendererCode}\n// --- bench-plot.js ---\n${componentCode}\n`;
+const bundle = `${banner}\n// --- state.js ---\n${stateCode.trimEnd()}\n\n// --- renderers/vanilla_svg.js ---\n${rendererCode.trimEnd()}\n\n// --- bench-plot.js ---\n${componentCode.trimEnd()}\n`;
 
 fs.mkdirSync(DIST, { recursive: true });
 const outPath = path.join(DIST, "benchplot.js");

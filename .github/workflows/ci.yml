@@ -51,7 +51,7 @@ jobs:
       contents: read
       security-events: write
     with:
-      with-deps-audit: false
+      with-deps-audit: true
 
   deploy:
     needs: [test, security]

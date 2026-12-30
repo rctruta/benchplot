@@ -2177,4 +2177,3 @@ export function registerBenchPlot(tagName = "bench-plot") {
 }
 
 registerBenchPlot();
-

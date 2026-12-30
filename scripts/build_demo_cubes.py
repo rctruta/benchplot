@@ -37,9 +37,10 @@ OUT_DIR = ROOT / "demo" / "cubes"
 
 def _read_seal_sha256(capsule_id: str) -> str | None:
     seal_path = SBD_RESULTS / capsule_id / "integrity.seal"
-    if not seal_path.is_file():
+    try:
+        raw = seal_path.read_text(encoding="utf-8").strip()
+    except OSError:
         return None
-    raw = seal_path.read_text(encoding="utf-8").strip()
     if raw.startswith("SHA256="):
         return raw.split("=", 1)[1].strip()
     return raw.splitlines()[0].strip() if raw else None
