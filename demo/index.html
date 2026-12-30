@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>benchplot — Zero-Dependency Interactive Benchmark Explorer</title>
+  <style>
+    :root { color-scheme: light; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      line-height: 1.5;
+    }
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 28px 18px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: -0.02em;
+    }
+    header p {
+      margin: 6px 0 0;
+      color: #475569;
+      font-size: 14px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .toolbar button, .toolbar label {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      cursor: pointer;
+    }
+    .toolbar button.active {
+      background: #1c5d99;
+      border-color: #1c5d99;
+      color: #ffffff;
+    }
+    .toolbar input[type="file"] { display: none; }
+    .hint {
+      font-size: 12px;
+      color: #64748b;
+      margin-left: auto;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1><code>&lt;bench-plot&gt;</code> Interactive Playground</h1>
+      <p>Zero-dependency Web Component for slicing, plotting, and exporting multi-dimensional benchmark cubes. Switch datasets or drop any tidy CSV/JSON below.</p>
+    </header>
+
+    <div class="toolbar">
+      <button type="button" id="btn-clickbench" class="active">Study 04: ClickBench (1,120 runs)</button>
+      <button type="button" id="btn-bluesky">Study 03: Bluesky Variant (576 runs)</button>
+      <label for="file-upload">Load Local CSV / JSON…</label>
+      <input type="file" id="file-upload" accept=".csv,.json" />
+      <span class="hint" id="status-hint">Ready</span>
+    </div>
+
+    <bench-plot id="explorer" sync-hash></bench-plot>
+  </main>
+
+  <script type="module">
+    import { extractCubeIdFromHash } from "../dist/benchplot.js";
+
+    const explorer = document.getElementById("explorer");
+    const statusHint = document.getElementById("status-hint");
+    const btnClickbench = document.getElementById("btn-clickbench");
+    const btnBluesky = document.getElementById("btn-bluesky");
+    const fileInput = document.getElementById("file-upload");
+
+    function setStatusLoaded(cube, fallbackLabel) {
+      statusHint.replaceChildren();
+      const cid = cube && cube.meta ? cube.meta.cube_id : fallbackLabel;
+      const uri = cube && cube.meta ? cube.meta.source_uri : null;
+      statusHint.appendChild(document.createTextNode("Loaded "));
+      let validHref = null;
+      if (uri) {
+        try {
+          const u = new URL(uri);
+          if (u.protocol === "https:" || u.protocol === "http:") validHref = u.href;
+        } catch {}
+      }
+      if (validHref) {
+        const a = document.createElement("a");
+        a.href = validHref;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = `${cid} ↗`;
+        a.style.color = "#1c5d99";
+        a.style.fontWeight = "700";
+        statusHint.appendChild(a);
+      } else {
+        const s = document.createElement("strong");
+        s.textContent = cid;
+        statusHint.appendChild(s);
+      }
+      if (cube && cube.records) {
+        statusHint.appendChild(document.createTextNode(` (${cube.records.length} cells)`));
+      }
+    }
+
+    async function loadJson(path, activeBtn) {
+      btnClickbench.classList.toggle("active", activeBtn === btnClickbench);
+      btnBluesky.classList.toggle("active", activeBtn === btnBluesky);
+      statusHint.textContent = "Loading…";
+      const res = await fetch(path);
+      const cube = await res.json();
+      explorer.data = cube;
+      setStatusLoaded(cube, "cube");
+    }
+
+    btnClickbench.addEventListener("click", () => loadJson("./cubes/clickbench_47cc581c.json", btnClickbench));
+    btnBluesky.addEventListener("click", () => loadJson("./cubes/bluesky_c928f745.json", btnBluesky));
+
+    fileInput.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const text = await file.text();
+      btnClickbench.classList.remove("active");
+      btnBluesky.classList.remove("active");
+      if (file.name.toLowerCase().endsWith(".json")) {
+        explorer.data = JSON.parse(text);
+      } else {
+        explorer.loadCsv(text, { title: file.name });
+      }
+      statusHint.textContent = `Loaded ${file.name}`;
+    });
+
+    const hashId = extractCubeIdFromHash(window.location.hash);
+    if (hashId === "c928f745") {
+      loadJson("./cubes/bluesky_c928f745.json", btnBluesky);
+    } else {
+      loadJson("./cubes/clickbench_47cc581c.json", btnClickbench);
+    }
+  </script>
+</body>
+</html>

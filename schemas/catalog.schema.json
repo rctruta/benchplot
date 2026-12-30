@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/rctruta/benchplot/schemas/catalog.schema.json",
+  "title": "BenchPlotCatalog",
+  "description": "Multi-capsule catalog index keyed by immutable cube_id for human search, agent lookup, and DB ingestion.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "cubes"],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0" },
+    "generated_at": { "type": "string" },
+    "cubes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["cube_id", "slug", "title", "cube_path", "dimensions", "series", "metrics", "record_count"],
+        "properties": {
+          "cube_id": { "type": "string", "pattern": "^[a-zA-Z0-9_-]{4,64}$" },
+          "slug": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{1,63}$" },
+          "title": { "type": "string", "minLength": 1 },
+          "study_id": { "type": "string" },
+          "dataset": { "type": "string" },
+          "host": { "type": "string" },
+          "seal_sha256": { "type": "string", "pattern": "^[a-fA-F0-9]{16,64}$" },
+          "source_uri": { "type": "string" },
+          "cube_path": { "type": "string", "minLength": 1 },
+          "dimensions": { "type": "array", "items": { "type": "string" } },
+          "series": { "type": "array", "items": { "type": "string" } },
+          "metrics": { "type": "array", "items": { "type": "string" } },
+          "record_count": { "type": "integer", "minimum": 1 },
+          "tags": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    }
+  }
+}

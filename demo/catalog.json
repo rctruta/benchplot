@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.0",
+  "cubes": [
+    {
+      "cube_id": "c928f745",
+      "slug": "bluesky_variant",
+      "title": "Study 03 \u2014 Bluesky Variant Row-Group Scaling (c928f745)",
+      "study_id": "study-03",
+      "dataset": "JSONBench Bluesky firehose (1M\u201316M rows)",
+      "host": "AWS c7gd.2xlarge (8 vCPU Graviton3, 15.3 GiB RAM, us-east-1)",
+      "seal_sha256": "3dcbee1ba144a6ed485a6b1ca4f3f42d1d5659105d905173b7a5d0d08a9d2cd6",
+      "source_uri": "https://github.com/rctruta/sql-benchmarks-dagster/tree/main/sql_benchmarks/experiments/results/c928f745",
+      "cube_path": "cubes/bluesky_c928f745.json",
+      "dimensions": [
+        "arm",
+        "scale",
+        "rg",
+        "query"
+      ],
+      "series": [
+        "dfv",
+        "duckdb_2_0"
+      ],
+      "metrics": [
+        "duration",
+        "init",
+        "rss"
+      ],
+      "record_count": 144,
+      "tags": [
+        "parquet",
+        "variant",
+        "bluesky",
+        "s3",
+        "nvme",
+        "ec2",
+        "datafusion",
+        "duckdb"
+      ]
+    },
+    {
+      "cube_id": "47cc581c",
+      "slug": "clickbench_hits",
+      "title": "Study 04 \u2014 ClickBench hits (105 cols): Parquet RGs vs Lance v2.2 (47cc581c)",
+      "study_id": "study-04",
+      "dataset": "ClickBench hits (1M\u201316M rows, 105 real columns)",
+      "host": "AWS c7gd.2xlarge (8 vCPU Graviton3, 15.3 GiB RAM, us-east-1)",
+      "seal_sha256": "ddd1a0d53edef73a5294305812589f3657c9de08c277483c6e540957346d88b6",
+      "source_uri": "https://github.com/rctruta/sql-benchmarks-dagster/tree/main/sql_benchmarks/experiments/results/47cc581c",
+      "cube_path": "cubes/clickbench_47cc581c.json",
+      "dimensions": [
+        "arm",
+        "scale",
+        "rg",
+        "query"
+      ],
+      "series": [
+        "datafusion",
+        "duckdb_2_0",
+        "lance"
+      ],
+      "metrics": [
+        "duration",
+        "init",
+        "rss"
+      ],
+      "record_count": 280,
+      "tags": [
+        "parquet",
+        "lance",
+        "clickbench",
+        "s3",
+        "nvme",
+        "ec2",
+        "datafusion",
+        "duckdb"
+      ]
+    }
+  ]
+}

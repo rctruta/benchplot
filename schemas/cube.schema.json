@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/rctruta/benchplot/schemas/cube.schema.json",
+  "title": "BenchPlotCube",
+  "description": "Domain-agnostic tidy experiment cube contract for <bench-plot> with immutable catalog provenance.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "title", "dimensions", "series", "metrics", "records"],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "meta": {
+      "type": "object",
+      "description": "Catalog identity and provenance metadata for deterministic artifact naming and DB indexing.",
+      "additionalProperties": false,
+      "required": ["cube_id", "slug"],
+      "properties": {
+        "cube_id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]{4,64}$",
+          "description": "Immutable machine primary key (e.g. capsule SHA-256 prefix such as '47cc581c')."
+        },
+        "slug": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{1,63}$",
+          "description": "Human-readable descriptor used in filenames and catalog search."
+        },
+        "study_id": { "type": "string", "minLength": 1 },
+        "dataset": { "type": "string", "minLength": 1 },
+        "host": { "type": "string", "minLength": 1 },
+        "seal_sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{16,64}$"
+        },
+        "source_uri": { "type": "string", "minLength": 1 },
+        "created_at": { "type": "string", "minLength": 1 },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "subtitle": {
+      "type": "string"
+    },
+    "default_x": {
+      "type": "string",
+      "minLength": 1
+    },
+    "default_chart": {
+      "type": "string",
+      "enum": ["auto", "line", "bar"],
+      "default": "auto"
+    },
+    "dimensions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "label", "values"],
+        "properties": {
+          "key": { "type": "string", "minLength": 1 },
+          "label": { "type": "string", "minLength": 1 },
+          "ordered": { "type": "boolean", "default": false },
+          "values": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": { "type": "string", "minLength": 1 }
+          },
+          "default": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "series": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "label": { "type": "string", "minLength": 1 },
+          "color": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+          "constant_over": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "constant_note": { "type": "string" }
+        }
+      }
+    },
+    "metrics": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "label"],
+        "properties": {
+          "key": { "type": "string", "minLength": 1 },
+          "label": { "type": "string", "minLength": 1 },
+          "unit": { "type": "string", "default": "" },
+          "direction": {
+            "type": "string",
+            "enum": ["lower_is_better", "higher_is_better", "neutral"],
+            "default": "lower_is_better"
+          },
+          "decimals": { "type": "integer", "minimum": 0, "maximum": 6, "default": 3 },
+          "default": { "type": "boolean", "default": false }
+        }
+      }
+    },
+    "records": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["dims", "series", "values"],
+        "properties": {
+          "dims": {
+            "type": "object",
+            "additionalProperties": { "type": "string" }
+          },
+          "series": { "type": "string", "minLength": 1 },
+          "values": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["value"],
+              "properties": {
+                "value": { "type": "number" },
+                "min": { "type": "number" },
+                "max": { "type": "number" },
+                "n": { "type": "integer", "minimum": 1 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "context_notes": {
+      "type": "object",
+      "description": "Optional per-dimension-value notes or SQL snippets keyed by '<dim_key>=<dim_value>'.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "label": { "type": "string" },
+          "note": { "type": "string" },
+          "code": { "type": "string" }
+        }
+      }
+    }
+  }
+}
