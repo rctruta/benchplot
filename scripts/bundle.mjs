@@ -23,7 +23,7 @@ const componentCode = stripLocalImports(
   fs.readFileSync(path.join(SRC, "bench-plot.js"), "utf8")
 );
 
-const banner = `/* benchplot v0.1.0 | MIT License | Zero-dependency <bench-plot> Web Component */\n`;
+const banner = `/* benchplot v0.1.0 | Apache-2.0 License | Zero-dependency <bench-plot> Web Component */\n`;
 const bundle = `${banner}\n// --- state.js ---\n${stateCode.trimEnd()}\n\n// --- renderers/vanilla_svg.js ---\n${rendererCode.trimEnd()}\n\n// --- bench-plot.js ---\n${componentCode.trimEnd()}\n`;
 
 fs.mkdirSync(DIST, { recursive: true });
