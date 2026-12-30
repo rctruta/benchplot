@@ -1,4 +1,4 @@
-name: benchplot CI
+name: ci
 
 permissions:
   contents: read
@@ -9,10 +9,13 @@ concurrency:
 
 on:
   workflow_dispatch:
-  push:
-    branches: [ main ]
   pull_request:
     branches: [ main ]
+  push:
+    branches: [ main ]
+  schedule:
+    # Weekly Monday 12:00 UTC: re-audits dependencies & refreshes live posture badge
+    - cron: "0 12 * * 1"
 
 jobs:
   test:
@@ -44,7 +47,7 @@ jobs:
         with:
           path: _site
 
-  security:
+  security:  # central reusable gates + auto-detected CodeQL (actions, python, js/ts)
     uses: rctruta/ai-agent-utils/.github/workflows/reusable-security.yml@d9267dc5bccc3253f3111bd4f9e6b49074454816
     permissions:
       actions: read
@@ -52,6 +55,13 @@ jobs:
       security-events: write
     with:
       with-deps-audit: true
+
+  publish-badge:  # isolated main-only live versioned badge publisher
+    needs: [test, security]
+    if: always() && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'schedule')
+    uses: rctruta/ai-agent-utils/.github/workflows/reusable-publish-badge.yml@d9267dc5bccc3253f3111bd4f9e6b49074454816
+    permissions:
+      contents: write
 
   deploy:
     needs: [test, security]
