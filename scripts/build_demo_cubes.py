@@ -13,7 +13,7 @@ from collections import defaultdict
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "python"))
 
-from benchplot_schema import (
+from benchplot_schema import (  # noqa: E402
     BenchPlotCatalog,
     BenchPlotCube,
     CatalogEntry,
@@ -281,7 +281,8 @@ def main() -> None:
         out = OUT_DIR / name
         out.write_text(json.dumps(cube.model_dump(exclude_none=True), indent=2) + "\n", encoding="utf-8")
         print(f"Wrote {out.name} ({len(cube.records)} cells)")
-        assert cube.meta is not None
+        if cube.meta is None:
+            raise ValueError(f"Expected CubeMeta on {name}")
         catalog_entries.append(
             CatalogEntry(
                 cube_id=cube.meta.cube_id,

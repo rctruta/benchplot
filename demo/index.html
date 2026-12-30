@@ -129,7 +129,7 @@
       statusHint.textContent = "Loading…";
       const res = await fetch(path);
       const cube = await res.json();
-      explorer.data = cube;
+      explorer.setCube(cube);
       setStatusLoaded(cube, "cube");
     }
 
@@ -143,7 +143,7 @@
       btnClickbench.classList.remove("active");
       btnBluesky.classList.remove("active");
       if (file.name.toLowerCase().endsWith(".json")) {
-        explorer.data = JSON.parse(text);
+        explorer.setCube(JSON.parse(text));
       } else {
         explorer.loadCsv(text, { title: file.name });
       }

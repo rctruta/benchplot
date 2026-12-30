@@ -14435,6 +14435,10 @@ class BenchPlotElement extends BaseHTMLElement {
     this._loadCubeObject(cube);
   }
 
+  setCube(cube) {
+    this._loadCubeObject(cube);
+  }
+
   get state() {
     return this._state ? { ...this._state, dims: { ...this._state.dims } } : null;
   }
@@ -14871,7 +14875,7 @@ registerBenchPlot();
     function activate(key) {
       btnClickbench.classList.toggle("active", key === "clickbench");
       btnBluesky.classList.toggle("active", key === "bluesky");
-      explorer.data = cubes[key];
+      explorer.setCube(cubes[key]);
       setStatusLoaded(cubes[key], key);
     }
 
@@ -14884,7 +14888,7 @@ registerBenchPlot();
       btnClickbench.classList.remove("active");
       btnBluesky.classList.remove("active");
       if (file.name.toLowerCase().endsWith(".json")) {
-        explorer.data = JSON.parse(text);
+        explorer.setCube(JSON.parse(text));
       } else {
         explorer.loadCsv(text, { title: file.name });
       }

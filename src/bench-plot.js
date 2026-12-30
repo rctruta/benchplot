@@ -306,6 +306,10 @@ export class BenchPlotElement extends BaseHTMLElement {
     this._loadCubeObject(cube);
   }
 
+  setCube(cube) {
+    this._loadCubeObject(cube);
+  }
+
   get state() {
     return this._state ? { ...this._state, dims: { ...this._state.dims } } : null;
   }

@@ -146,7 +146,7 @@ ${bundleJs.replaceAll("</script", "<\\/script")}
     function activate(key) {
       btnClickbench.classList.toggle("active", key === "clickbench");
       btnBluesky.classList.toggle("active", key === "bluesky");
-      explorer.data = cubes[key];
+      explorer.setCube(cubes[key]);
       setStatusLoaded(cubes[key], key);
     }
 
@@ -159,7 +159,7 @@ ${bundleJs.replaceAll("</script", "<\\/script")}
       btnClickbench.classList.remove("active");
       btnBluesky.classList.remove("active");
       if (file.name.toLowerCase().endsWith(".json")) {
-        explorer.data = JSON.parse(text);
+        explorer.setCube(JSON.parse(text));
       } else {
         explorer.loadCsv(text, { title: file.name });
       }
