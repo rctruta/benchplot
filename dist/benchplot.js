@@ -1,4 +1,4 @@
-/* benchplot v0.1.0 | MIT License | Zero-dependency <bench-plot> Web Component */
+/* benchplot v0.1.0 | Apache-2.0 License | Zero-dependency <bench-plot> Web Component */
 
 // --- state.js ---
 /**

@@ -19,7 +19,7 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
       contents: read
@@ -32,11 +32,19 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Build bundle and run geometry & contract tests
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+
+      - name: Build JS bundle and run Node geometry & contract tests
         run: npm run check
 
-      - name: Refuse stale dist bundle
+      - name: Refuse stale dist/benchplot.js bundle
         run: git diff --exit-code -- dist/benchplot.js
+
+      - name: Run Python package tests (pytest)
+        run: |
+          uv sync
+          git config core.hooksPath .githooks
+          .venv/bin/pytest tests/ -q
 
       - name: Build GitHub Pages playground artifact
         run: node scripts/build_pages.mjs

@@ -13,7 +13,7 @@ from collections import defaultdict
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "python"))
 
-from benchplot_schema import (  # noqa: E402
+from benchplot.schema import (  # noqa: E402
     BenchPlotCatalog,
     BenchPlotCube,
     CatalogEntry,

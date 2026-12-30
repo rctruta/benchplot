@@ -19,3 +19,15 @@ if [ -f "$ROOT/package.json" ] && command -v npm >/dev/null 2>&1; then
         exit 1
     fi
 fi
+
+PY="$ROOT/.venv/bin/python"
+[ -x "$PY" ] || PY="$(command -v python3 || true)"
+
+if [ -x "$PY" ]; then
+    echo "[pre-push] running Python test suite..."
+    if ! "$PY" -m pytest "$ROOT/tests" -q --no-header; then
+        echo "" >&2
+        echo "[pre-push] REFUSING PUSH: Python test suite is red." >&2
+        exit 1
+    fi
+fi
